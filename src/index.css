@@ -106,6 +106,32 @@ body {
   transform: scale(1.08);
 }
 
+.press-in {
+  transition: transform 0.15s ease, background 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.press-in:active {
+  transform: scale(0.96);
+}
+
+.filter-pills {
+  position: relative;
+  display: flex;
+  gap: 8px;
+}
+
+.filter-pills-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 32px;
+  border-radius: 100px;
+  background: var(--indigo);
+  pointer-events: none;
+  transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1), width 0.34s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
 @keyframes pulse-dot {
   0%, 100% {
     transform: scale(1);

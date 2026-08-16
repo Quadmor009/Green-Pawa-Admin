@@ -57,6 +57,48 @@ export const revenue = {
     { label: 'W3', value: 25000, height: 78 },
     { label: 'W4', value: 22000, height: 68, active: true },
   ],
+  breakdown: {
+    '7D': {
+      title: 'Daily breakdown',
+      data: [
+        { label: 'Mon', value: 11000 },
+        { label: 'Tue', value: 8000 },
+        { label: 'Wed', value: 10000 },
+        { label: 'Thu', value: 12000 },
+        { label: 'Fri', value: 14000 },
+        { label: 'Sat', value: 18000 },
+        { label: 'Sun', value: 14400, active: true },
+      ],
+    },
+    '30D': {
+      title: 'Weekly breakdown',
+      data: [
+        { label: 'W1', value: 18000 },
+        { label: 'W2', value: 22000 },
+        { label: 'W3', value: 25000 },
+        { label: 'W4', value: 22000, active: true },
+      ],
+    },
+    '3M': {
+      title: 'Monthly breakdown',
+      data: [
+        { label: 'Apr', value: 72000 },
+        { label: 'May', value: 78000 },
+        { label: 'Jun', value: 87400, active: true },
+      ],
+    },
+    '6M': {
+      title: 'Monthly breakdown',
+      data: [
+        { label: 'Jan', value: 58000 },
+        { label: 'Feb', value: 54000 },
+        { label: 'Mar', value: 64000 },
+        { label: 'Apr', value: 72000 },
+        { label: 'May', value: 78000 },
+        { label: 'Jun', value: 87400, active: true },
+      ],
+    },
+  },
 };
 
 export const recentPayments = [
