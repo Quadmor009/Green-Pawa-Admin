@@ -16,8 +16,8 @@ function StatusBar() {
       padding: '22px 24px 0',
       fontSize: 15,
       fontWeight: 600,
-      color: '#1A1814',
-      fontFamily: 'Inter, sans-serif',
+      color: '#1C1820',
+      fontFamily: 'Nunito, sans-serif',
       position: 'sticky',
       top: 0,
       background: 'transparent',
@@ -27,20 +27,20 @@ function StatusBar() {
       <span>9:41</span>
       <div style={{ display: 'flex', gap: 7, alignItems: 'center' }}>
         <svg width="18" height="12" viewBox="0 0 18 12" fill="none">
-          <rect x="0" y="8" width="3.5" height="4" rx="1" fill="#1A1814"/>
-          <rect x="5" y="5" width="3.5" height="7" rx="1" fill="#1A1814"/>
-          <rect x="10" y="2" width="3.5" height="10" rx="1" fill="#1A1814"/>
-          <rect x="15" y="0" width="3.5" height="12" rx="1" fill="#1A1814"/>
+          <rect x="0" y="8" width="3.5" height="4" rx="1" fill="#1C1820"/>
+          <rect x="5" y="5" width="3.5" height="7" rx="1" fill="#1C1820"/>
+          <rect x="10" y="2" width="3.5" height="10" rx="1" fill="#1C1820"/>
+          <rect x="15" y="0" width="3.5" height="12" rx="1" fill="#1C1820"/>
         </svg>
-        <svg width="17" height="12" viewBox="0 0 16 12" fill="#1A1814">
+        <svg width="17" height="12" viewBox="0 0 16 12" fill="#1C1820">
           <path d="M8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/>
-          <path d="M4.5 7C5.6 5.8 6.7 5.2 8 5.2s2.4.6 3.5 1.8" stroke="#1A1814" strokeWidth="1.5" fill="none" strokeLinecap="round"/>
-          <path d="M1.5 4.5C3.3 2.5 5.5 1.5 8 1.5s4.7 1 6.5 3" stroke="#1A1814" strokeWidth="1.5" fill="none" strokeLinecap="round"/>
+          <path d="M4.5 7C5.6 5.8 6.7 5.2 8 5.2s2.4.6 3.5 1.8" stroke="#1C1820" strokeWidth="1.5" fill="none" strokeLinecap="round"/>
+          <path d="M1.5 4.5C3.3 2.5 5.5 1.5 8 1.5s4.7 1 6.5 3" stroke="#1C1820" strokeWidth="1.5" fill="none" strokeLinecap="round"/>
         </svg>
         <svg width="27" height="13" viewBox="0 0 27 13" fill="none">
-          <rect x="0.5" y="0.5" width="23" height="12" rx="3.5" stroke="#1A1814" strokeOpacity="0.35"/>
-          <rect x="2" y="2" width="19" height="9" rx="2" fill="#1A1814"/>
-          <path d="M25 4.5v4a2.2 2.2 0 000-4z" fill="#1A1814" fillOpacity="0.4"/>
+          <rect x="0.5" y="0.5" width="23" height="12" rx="3.5" stroke="#1C1820" strokeOpacity="0.35"/>
+          <rect x="2" y="2" width="19" height="9" rx="2" fill="#1C1820"/>
+          <path d="M25 4.5v4a2.2 2.2 0 000-4z" fill="#1C1820" fillOpacity="0.4"/>
         </svg>
       </div>
     </div>
@@ -80,7 +80,12 @@ function AppShell({ isDesktop }) {
           <Route path="/account" element={<Account />} />
         </Routes>
       </div>
-      {!isUnitDetail && <BottomNav />}
+      {!isUnitDetail && (
+        <>
+          <div className="nav-glass" aria-hidden="true" />
+          <BottomNav />
+        </>
+      )}
     </>
   );
 }

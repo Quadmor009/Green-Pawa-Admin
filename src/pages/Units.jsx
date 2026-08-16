@@ -1,5 +1,55 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { units } from '../data';
+
+function initials(name) {
+  return name
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join('')
+    .toUpperCase();
+}
+
+function PhotoCircle({ unit }) {
+  if (unit.isLandlord) {
+    return (
+      <img
+        src="/panda.svg"
+        alt=""
+        style={{
+          width: 40,
+          height: 40,
+          borderRadius: '50%',
+          objectFit: 'cover',
+          flexShrink: 0,
+          background: 'var(--indigo-light)',
+        }}
+      />
+    );
+  }
+
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        width: 40,
+        height: 40,
+        borderRadius: '50%',
+        background: 'var(--indigo-light)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexShrink: 0,
+      }}
+    >
+      <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--indigo)', letterSpacing: '0.02em' }}>
+        {initials(unit.tenant)}
+      </span>
+    </div>
+  );
+}
 
 function StatusChip({ status }) {
   const config = {
@@ -23,15 +73,26 @@ function StatusChip({ status }) {
 
 export default function Units() {
   const navigate = useNavigate();
+  const [query, setQuery] = useState('');
 
-  const blockA = units.filter(u => u.block === 'A');
-  const blockB = units.filter(u => u.block === 'B');
+  const q = query.trim().toLowerCase();
+  const visible = units.filter((u) => {
+    if (!q) return true;
+    return (
+      u.apt.toLowerCase().includes(q) ||
+      u.tenant.toLowerCase().includes(q) ||
+      u.status.toLowerCase().includes(q)
+    );
+  });
+
+  const blockA = visible.filter(u => u.block === 'A');
+  const blockB = visible.filter(u => u.block === 'B');
 
   const renderBlock = (label, blockUnits) => (
-    <div key={label} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <div key={label} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
       {/* Block header */}
       <span style={{
-        fontSize: 12, fontWeight: 600, color: '#6B6860',
+        fontSize: 12, fontWeight: 600, color: '#5A5563',
         textTransform: 'uppercase', letterSpacing: '0.02em',
       }}>
         {label}
@@ -43,18 +104,20 @@ export default function Units() {
           key={unit.id}
           onClick={() => navigate(`/units/${unit.id}`)}
           style={{
-            borderRadius: 12, padding: '14px 16px', gap: 12,
+            padding: '12px 0', gap: 12,
             display: 'flex', flexDirection: 'row', alignItems: 'center',
-            background: '#FFFFFF', border: '1px solid #E2DED7', cursor: 'pointer',
+            background: 'transparent', border: 'none', cursor: 'pointer',
           }}
         >
+          <PhotoCircle unit={unit} />
+
           {/* Left column */}
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ fontSize: 14, fontWeight: 600, color: '#1A1814' }}>{unit.apt}</span>
+              <span style={{ fontSize: 14, fontWeight: 600, color: '#1C1820' }}>{unit.apt}</span>
               <StatusChip status={unit.status} />
             </div>
-            <span style={{ fontSize: 12, fontWeight: 400, color: unit.id === '1a' ? '#5258ED' : '#6B6860' }}>
+            <span style={{ fontSize: 12, fontWeight: 400, color: unit.id === '1a' ? 'var(--indigo)' : '#5A5563' }}>
               {unit.id === '1a' ? 'Your unit' : unit.tenant}
             </span>
           </div>
@@ -63,17 +126,17 @@ export default function Units() {
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2 }}>
             <span style={{
               fontSize: 14, fontWeight: 600,
-              color: unit.balanceKwh === 0 ? '#B50027' : '#1A1814',
+              color: unit.balanceKwh === 0 ? '#B50027' : '#1C1820',
             }}>
               {unit.balanceKwh} kWh
             </span>
-            <span style={{ fontSize: 11, fontWeight: 400, color: '#A09890' }}>
+            <span style={{ fontSize: 11, fontWeight: 400, color: '#8A8493' }}>
               {unit.drawKw === 0 ? 'No draw' : `${unit.drawKw} kW draw`}
             </span>
           </div>
 
           {/* Chevron */}
-          <span style={{ fontSize: 18, color: '#A09890', lineHeight: 1 }}>›</span>
+          <span style={{ fontSize: 18, color: '#8A8493', lineHeight: 1 }}>›</span>
         </div>
       ))}
     </div>
@@ -82,25 +145,57 @@ export default function Units() {
   return (
     <div className="page-content" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       {/* Top bar */}
-      <div style={{
-        display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 0',
-      }}>
-        <span style={{ fontSize: 24, fontWeight: 600, color: '#1A1814', letterSpacing: '-0.01em' }}>
+      <div style={{ padding: '4px 0' }}>
+        <span style={{ fontSize: 24, fontWeight: 800, color: '#1C1820', letterSpacing: '-0.01em' }}>
           Units
         </span>
-        <div style={{
-          width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center',
-        }}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-            <circle cx="10.5" cy="10.5" r="7" stroke="#6B6860" strokeWidth="2" />
-            <path d="M15.5 15.5L21 21" stroke="#6B6860" strokeWidth="2" strokeLinecap="round" />
-          </svg>
-        </div>
       </div>
 
-      {/* Blocks */}
-      {renderBlock('Block A', blockA)}
-      {renderBlock('Block B', blockB)}
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 10,
+        height: 48,
+        padding: '0 16px',
+        borderRadius: 16,
+        background: 'var(--surface)',
+      }}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M11.5 21a9.5 9.5 0 1 0 0-19 9.5 9.5 0 0 0 0 19Z"
+            stroke="#8A8493"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M22 22 20 20"
+            stroke="#8A8493"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search units"
+          style={{
+            flex: 1,
+            border: 'none',
+            outline: 'none',
+            background: 'transparent',
+            fontSize: 15,
+            fontWeight: 400,
+            color: '#1C1820',
+            fontFamily: 'Nunito, sans-serif',
+          }}
+        />
+      </div>
+
+      {blockA.length > 0 && renderBlock('Block A', blockA)}
+      {blockB.length > 0 && renderBlock('Block B', blockB)}
     </div>
   );
 }

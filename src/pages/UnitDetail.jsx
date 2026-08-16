@@ -1,5 +1,5 @@
 import { useParams, useNavigate } from 'react-router-dom';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { units, unitUsageData } from '../data';
 
 function StatusChip({ status }) {
@@ -27,58 +27,89 @@ function ArcGauge({ balanceKwh, drawKw }) {
   const percentage = Math.round((balanceKwh / maxKwh) * 100);
   const hours = drawKw > 0 ? Math.round((balanceKwh / drawKw) * 10) / 10 : null;
 
-  let fillColor = '#067034';
-  if (percentage < 20) fillColor = '#B50027';
-  else if (percentage <= 40) fillColor = '#D58206';
-
-  // SVG arc math: semicircle from left to right (180 degrees)
   const cx = 140;
   const cy = 120;
   const r = 110;
+  const trackW = 18;
+  const fillW = 14;
+  const gap = 2;
 
-  // Full track: semicircle from left (30,120) to right (250,120)
-  const trackD = `M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`;
+  const [displayPct, setDisplayPct] = useState(0);
+  const displayRef = useRef(0);
 
-  // Fill arc: proportion of 180 degrees
-  const fillAngle = (percentage / 100) * Math.PI; // radians, 0 to PI
-  const fillX = cx - r * Math.cos(fillAngle);
-  const fillY = cy - r * Math.sin(fillAngle);
-  const largeArc = 0; // always 0 since max is 180 degrees (half circle)
-  const fillD = `M ${cx - r} ${cy} A ${r} ${r} 0 ${largeArc} 1 ${fillX} ${fillY}`;
+  useEffect(() => {
+    const from = displayRef.current;
+    const to = percentage;
+    const duration = 900;
+    const start = performance.now();
+    let raf;
+
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - (1 - t) ** 3;
+      const next = from + (to - from) * eased;
+      displayRef.current = next;
+      setDisplayPct(next);
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [percentage]);
+
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const ptX = (deg) => cx + r * Math.cos(toRad(deg));
+  const ptY = (deg) => cy - r * Math.sin(toRad(deg));
+
+  const trackD = `M ${ptX(180)} ${ptY(180)} A ${r} ${r} 0 1 1 ${ptX(0)} ${ptY(0)}`;
+  const fillEndDeg = 180 - displayPct * 1.8;
+  const showFill = displayPct > 0.4;
+  const fillD = showFill
+    ? `M ${ptX(180)} ${ptY(180)} A ${r} ${r} 0 0 1 ${ptX(fillEndDeg)} ${ptY(fillEndDeg)}`
+    : '';
+
+  const fillColor =
+    percentage > 40 ? '#067034' :
+    percentage > 20 ? '#D58206' :
+    '#B50027';
+
+  const dotX = ptX(fillEndDeg);
+  const dotY = ptY(fillEndDeg);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
       <div style={{ width: 280, height: 132, position: 'relative' }}>
-        <svg width="280" height="132" viewBox="0 0 280 132">
-          {/* Track */}
-          <path d={trackD} fill="none" stroke="#E2DED7" strokeWidth="14" strokeLinecap="round" />
-          {/* Fill */}
-          {percentage > 0 && (
-            <path d={fillD} fill="none" stroke={fillColor} strokeWidth="14" strokeLinecap="round" />
-          )}
-          {/* Endpoint dot */}
-          {percentage > 0 && (
-            <circle cx={fillX} cy={fillY} r="3" fill={fillColor} />
+        <svg viewBox="0 0 280 132" style={{ width: '100%', height: '100%', display: 'block' }}>
+          <path d={trackD} stroke="var(--track, #F1EDEB)" strokeWidth={trackW} fill="none" strokeLinecap="round" />
+          {showFill && (
+            <>
+              <path d={fillD} stroke={fillColor} strokeWidth={fillW} fill="none" strokeLinecap="round" />
+              <circle cx={dotX} cy={dotY} r={fillW / 2 + gap} fill="#FFFFFF" />
+              <circle cx={dotX} cy={dotY} r={fillW / 2} fill={fillColor} />
+            </>
           )}
         </svg>
 
-        {/* Center text */}
         <div style={{
           position: 'absolute', bottom: 25, left: 0, right: 0,
           display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4,
         }}>
-          <span style={{ fontSize: 32, fontWeight: 700, color: fillColor }}>{percentage}%</span>
+          <span style={{
+            fontSize: 32, fontWeight: 700, color: fillColor,
+            fontFamily: 'Nunito, sans-serif', lineHeight: 1,
+          }}>
+            {Math.round(displayPct)}%
+          </span>
           <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-            <span style={{ fontSize: 13, fontWeight: 700, color: '#5258ED' }}>{balanceKwh}</span>
-            <span style={{ fontSize: 13, fontWeight: 400, color: '#6B6860' }}>out of</span>
-            <span style={{ fontSize: 13, fontWeight: 700, color: '#6B6860' }}>200 kWh</span>
+            <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--indigo)' }}>{balanceKwh}</span>
+            <span style={{ fontSize: 13, fontWeight: 400, color: '#5A5563' }}>out of</span>
+            <span style={{ fontSize: 13, fontWeight: 700, color: '#5A5563' }}>200 kWh</span>
           </div>
         </div>
       </div>
 
-      {/* Hours remaining */}
-      <span style={{ fontSize: 14, fontWeight: 400, color: '#6B6860', textAlign: 'center' }}>
-        {hours !== null ? `Approx. ${hours} hours remaining` : 'No active draw'}
+      <span style={{ fontSize: 14, fontWeight: 400, color: '#5A5563', textAlign: 'center' }}>
+        {hours !== null ? `Approx. ${hours} hours left` : 'No active draw'}
       </span>
     </div>
   );
@@ -91,16 +122,14 @@ function UsageChart() {
 
   return (
     <div style={{
-      borderRadius: 16, padding: 20, gap: 16, background: '#FFFFFF',
-      border: '1px solid #E2DED7', display: 'flex', flexDirection: 'column',
+      borderRadius: 16, padding: 20, gap: 16, background: 'var(--surface)',
+      display: 'flex', flexDirection: 'column',
     }}>
-      {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <span style={{ fontSize: 14, fontWeight: 600, color: '#1A1814' }}>Usage this week</span>
-        <span style={{ fontSize: 12, fontWeight: 400, color: '#A09890' }}>{totalKwh} kWh total</span>
+        <span style={{ fontSize: 14, fontWeight: 600, color: '#1C1820' }}>Usage this week</span>
+        <span style={{ fontSize: 12, fontWeight: 400, color: '#8A8493' }}>{totalKwh} kWh total</span>
       </div>
 
-      {/* Bars */}
       <div style={{
         height: containerHeight, display: 'flex', gap: 10, padding: '0 4px',
       }}>
@@ -113,13 +142,20 @@ function UsageChart() {
               flex: 1, display: 'flex', flexDirection: 'column',
               alignItems: 'center', justifyContent: 'flex-end',
             }}>
-              <div style={{
-                width: '100%', height: barHeight, borderRadius: '4px 4px 0 0',
-                background: '#5258ED', opacity: isActive ? 1 : 0.7,
-              }} />
+              <div
+                className="load-bar-up"
+                style={{
+                  width: '100%',
+                  height: barHeight,
+                  borderRadius: '12px 12px 0 0',
+                  background: 'var(--indigo)',
+                  opacity: isActive ? 1 : 0.7,
+                  animationDelay: `${i * 0.08}s`,
+                }}
+              />
               <span style={{
                 fontSize: 11, fontWeight: isActive ? 600 : 400,
-                color: isActive ? '#5258ED' : '#A09890', marginTop: 6,
+                color: isActive ? 'var(--indigo)' : '#8A8493', marginTop: 6,
               }}>
                 {d.day}
               </span>
@@ -142,11 +178,15 @@ export default function UnitDetail() {
     return (
       <div className="page-content" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
         <div style={{ padding: '12px 24px' }}>
-          <span style={{ fontSize: 18, fontWeight: 600, color: '#1A1814' }}>Unit not found</span>
+          <span style={{ fontSize: 18, fontWeight: 600, color: '#1C1820' }}>Unit not found</span>
         </div>
       </div>
     );
   }
+
+  const isLive = powerOn && unit.drawKw > 0;
+  const displayStatus = powerOn ? unit.status : 'off';
+  const displayDraw = isLive ? unit.drawKw : 0;
 
   return (
     <div className="page-content" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
@@ -157,78 +197,91 @@ export default function UnitDetail() {
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <button
+            className="tap-zoom"
             onClick={() => navigate(-1)}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4, display: 'flex', alignItems: 'center' }}
+            style={{
+              width: 48,
+              height: 48,
+              background: 'none',
+              border: '1.5px solid var(--border)',
+              borderRadius: '50%',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+              padding: 0,
+              outline: 'none',
+            }}
             aria-label="Go back"
           >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1A1814" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1C1820" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ transform: 'translateX(-2.5px)' }}>
               <path d="M15 18l-6-6 6-6" />
             </svg>
           </button>
-          <span style={{ fontSize: 18, fontWeight: 600, color: '#1A1814' }}>{unit.apt}</span>
+          <span style={{ fontSize: 18, fontWeight: 800, color: '#1C1820', letterSpacing: '-0.01em' }}>{unit.apt}</span>
         </div>
-        <StatusChip status={unit.status} />
+        <StatusChip status={displayStatus} />
       </div>
 
-      {/* ── Tenant info card ── */}
+      {/* ── Tenant info ── */}
       <div style={{
-        borderRadius: 12, padding: '14px 16px', gap: 12,
-        display: 'flex', flexDirection: 'row', alignItems: 'center',
-        background: '#FFFFFF', border: '1px solid #E2DED7',
+        display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 12,
       }}>
         {/* Avatar */}
         <div style={{
-          width: 40, height: 40, borderRadius: '50%', background: '#E8EDFF',
+          width: 40, height: 40, borderRadius: '50%', background: 'var(--indigo-light)',
           display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
         }}>
-          <span style={{ fontSize: 16, fontWeight: 600, color: '#5258ED' }}>
+          <span style={{ fontSize: 16, fontWeight: 600, color: 'var(--indigo)' }}>
             {unit.tenant.charAt(0)}
           </span>
         </div>
         {/* Info */}
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 1 }}>
-          <span style={{ fontSize: 14, fontWeight: 600, color: '#1A1814' }}>{unit.tenant}</span>
-          <span style={{ fontSize: 12, fontWeight: 400, color: '#6B6860' }}>
+          <span style={{ fontSize: 14, fontWeight: 600, color: '#1C1820' }}>{unit.tenant}</span>
+          <span style={{ fontSize: 12, fontWeight: 400, color: '#5A5563' }}>
             {unit.apt} · Block {unit.block} · Since Jan 2026
           </span>
         </div>
       </div>
 
       {/* ── Arc gauge ── */}
-      <ArcGauge balanceKwh={unit.balanceKwh} drawKw={unit.drawKw} />
+      <ArcGauge balanceKwh={unit.balanceKwh} drawKw={displayDraw} />
 
-      {/* ── Current draw card ── */}
-      <div style={{
-        borderRadius: 16, padding: '16px 20px', gap: 12, background: '#FFFFFF',
-        border: '1px solid #E2DED7', display: 'flex', flexDirection: 'column',
-      }}>
-        {/* Header */}
+      {/* ── Current draw ── */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <span style={{ fontSize: 12, fontWeight: 500, color: '#6B6860' }}>Current draw</span>
-            <span style={{ fontSize: 20, fontWeight: 600, color: '#1A1814' }}>{unit.drawKw} kW</span>
+            <span style={{ fontSize: 12, fontWeight: 500, color: '#5A5563' }}>Current draw</span>
+            <span style={{ fontSize: 20, fontWeight: 600, color: '#1C1820' }}>{displayDraw} kW</span>
           </div>
-          {unit.drawKw > 0 && (
+          {isLive ? (
             <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-              <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#5258ED' }} />
-              <span style={{ fontSize: 12, fontWeight: 500, color: '#5258ED' }}>Live</span>
+              <div
+                className="pulse-dot"
+                style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--green)' }}
+              />
+              <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--green)' }}>Live</span>
             </div>
+          ) : (
+            <span style={{ fontSize: 12, fontWeight: 500, color: '#8A8493' }}>Offline</span>
           )}
         </div>
 
         {/* 3-column stats */}
         <div style={{ display: 'flex', gap: 12 }}>
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-            <span style={{ fontSize: 12, fontWeight: 400, color: '#A09890' }}>Amps</span>
-            <span style={{ fontSize: 14, fontWeight: 500, color: '#1A1814' }}>5.2A</span>
+            <span style={{ fontSize: 12, fontWeight: 400, color: '#8A8493' }}>Amps</span>
+            <span style={{ fontSize: 14, fontWeight: 500, color: '#1C1820' }}>{isLive ? '5.2A' : '0A'}</span>
           </div>
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-            <span style={{ fontSize: 12, fontWeight: 400, color: '#A09890' }}>Voltage</span>
-            <span style={{ fontSize: 14, fontWeight: 500, color: '#1A1814' }}>230V</span>
+            <span style={{ fontSize: 12, fontWeight: 400, color: '#8A8493' }}>Voltage</span>
+            <span style={{ fontSize: 14, fontWeight: 500, color: '#1C1820' }}>230V</span>
           </div>
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-            <span style={{ fontSize: 12, fontWeight: 400, color: '#A09890' }}>Peak today</span>
-            <span style={{ fontSize: 14, fontWeight: 500, color: '#1A1814' }}>7–9 PM</span>
+            <span style={{ fontSize: 12, fontWeight: 400, color: '#8A8493' }}>Peak today</span>
+            <span style={{ fontSize: 14, fontWeight: 500, color: '#1C1820' }}>7–9 PM</span>
           </div>
         </div>
       </div>
@@ -238,17 +291,16 @@ export default function UnitDetail() {
 
       {/* ── Power control section ── */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <span style={{ fontSize: 14, fontWeight: 600, color: '#1A1814' }}>Power control</span>
+        <span style={{ fontSize: 14, fontWeight: 600, color: '#1C1820' }}>Power control</span>
 
-        {/* Toggle card */}
         <div style={{
-          borderRadius: 16, padding: '16px 20px', background: '#FFFFFF',
-          border: '1px solid #E2DED7', display: 'flex', flexDirection: 'row',
+          borderRadius: 16, padding: '16px 20px', background: 'var(--surface)',
+          display: 'flex', flexDirection: 'row',
           justifyContent: 'space-between', alignItems: 'center',
         }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <span style={{ fontSize: 14, fontWeight: 500, color: '#1A1814' }}>Unit power supply</span>
-            <span style={{ fontSize: 12, fontWeight: 400, color: '#6B6860' }}>
+            <span style={{ fontSize: 14, fontWeight: 500, color: '#1C1820' }}>Unit power supply</span>
+            <span style={{ fontSize: 12, fontWeight: 400, color: '#5A5563' }}>
               {powerOn ? 'Currently connected and drawing power' : 'Power supply is disconnected'}
             </span>
           </div>
@@ -256,33 +308,42 @@ export default function UnitDetail() {
           <div
             onClick={() => setPowerOn(!powerOn)}
             style={{
-              width: 44, height: 24, borderRadius: 100, padding: 2, cursor: 'pointer',
-              background: powerOn ? '#5258ED' : '#E2DED7',
-              display: 'flex', alignItems: 'center',
-              justifyContent: powerOn ? 'flex-end' : 'flex-start',
-              transition: 'background 0.2s',
+              width: 64,
+              height: 28,
+              borderRadius: 100,
+              padding: 0,
+              cursor: 'pointer',
+              background: powerOn ? 'var(--indigo)' : '#D7D7D9',
+              position: 'relative',
+              transition: 'background 0.2s ease',
               flexShrink: 0,
             }}
           >
             <div style={{
-              width: 20, height: 20, borderRadius: '50%', background: '#FFFFFF',
+              width: 36,
+              height: 24,
+              borderRadius: 100,
+              background: '#FFFFFF',
+              position: 'absolute',
+              top: 2,
+              left: powerOn ? 26 : 2,
+              transition: 'left 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
             }} />
           </div>
         </div>
 
-        {/* Rate card */}
         <div style={{
-          borderRadius: 16, padding: '16px 20px', background: '#FFFFFF',
-          border: '1px solid #E2DED7', display: 'flex', flexDirection: 'row',
+          borderRadius: 16, padding: '16px 20px', background: 'var(--surface)',
+          display: 'flex', flexDirection: 'row',
           justifyContent: 'space-between', alignItems: 'center',
         }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <span style={{ fontSize: 14, fontWeight: 500, color: '#1A1814' }}>Rate</span>
-            <span style={{ fontSize: 12, fontWeight: 400, color: '#6B6860' }}>Standard estate rate</span>
+            <span style={{ fontSize: 14, fontWeight: 500, color: '#1C1820' }}>Rate</span>
+            <span style={{ fontSize: 12, fontWeight: 400, color: '#5A5563' }}>Standard estate rate</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-            <span style={{ fontSize: 14, fontWeight: 600, color: '#1A1814' }}>₦85/kWh</span>
-            <span style={{ fontSize: 18, color: '#A09890', lineHeight: 1 }}>›</span>
+            <span style={{ fontSize: 14, fontWeight: 600, color: '#1C1820' }}>₦85/kWh</span>
+            <span style={{ fontSize: 18, color: '#8A8493', lineHeight: 1 }}>›</span>
           </div>
         </div>
       </div>

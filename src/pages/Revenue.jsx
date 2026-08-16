@@ -17,30 +17,60 @@ export default function Revenue() {
 
       {/* ── Top bar ── */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 0' }}>
-        <span style={{ fontSize: 24, fontWeight: 600, color: '#1A1814', letterSpacing: '-0.01em' }}>Revenue</span>
-        <div style={{ width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" stroke="#6B6860" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+        <span style={{ fontSize: 24, fontWeight: 800, color: '#1C1820', letterSpacing: '-0.01em' }}>Revenue</span>
+        <div style={{
+          width: 48,
+          height: 48,
+          borderRadius: '50%',
+          border: '1.5px solid var(--border)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" style={{ width: 24, height: 24, flexShrink: 0 }}>
+            <path
+              d="M9.32 11.68 11.88 14.24 14.44 11.68"
+              stroke="#5A5563"
+              strokeWidth="1.5"
+              strokeMiterlimit="10"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M11.88 4v10.17"
+              stroke="#5A5563"
+              strokeWidth="1.5"
+              strokeMiterlimit="10"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M20 12.18c0 4.42-3 8-8 8s-8-3.58-8-8"
+              stroke="#5A5563"
+              strokeWidth="1.5"
+              strokeMiterlimit="10"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         </div>
       </div>
 
-      {/* ── Revenue hero card ── */}
+      {/* ── Revenue hero ── */}
       <div style={{
-        background: '#fff', border: '1px solid #E2DED7', borderRadius: 16,
-        padding: 20, display: 'flex', flexDirection: 'column', gap: 4,
+        display: 'flex', flexDirection: 'column', gap: 4,
       }}>
-        <span style={{ fontSize: 12, fontWeight: 500, color: '#6B6860' }}>This month · {revenue.monthLabel}</span>
-        <span style={{ fontSize: 32, fontWeight: 700, color: '#1A1814', letterSpacing: '-0.02em' }}>{formatNaira(revenue.thisMonth)}</span>
+        <span style={{ fontSize: 12, fontWeight: 500, color: '#5A5563' }}>This month · {revenue.monthLabel}</span>
+        <span style={{ fontSize: 32, fontWeight: 700, color: '#1C1820', letterSpacing: '-0.02em' }}>{formatNaira(revenue.thisMonth)}</span>
         <span style={{ fontSize: 12, fontWeight: 500, color: '#067034' }}>↑ {revenue.changePercent}% vs last month</span>
       </div>
 
       {/* ── Weekly chart card ── */}
       <div style={{
-        background: '#fff', border: '1px solid #E2DED7', borderRadius: 16,
+        background: 'var(--surface)', border: 'none', borderRadius: 16,
         padding: 20, display: 'flex', flexDirection: 'column', gap: 16,
       }}>
-        <span style={{ fontSize: 14, fontWeight: 600, color: '#1A1814' }}>Weekly breakdown</span>
+        <span style={{ fontSize: 14, fontWeight: 600, color: '#1C1820' }}>Weekly breakdown</span>
 
         <div style={{
           display: 'flex', gap: 16, padding: '0 8px', height: 110,
@@ -57,26 +87,30 @@ export default function Revenue() {
               {/* Value label */}
               <span style={{
                 fontSize: 11, fontWeight: 500,
-                color: week.active ? '#5258ED' : '#1A1814',
+                color: week.active ? 'var(--indigo)' : '#1C1820',
                 marginBottom: 4,
               }}>
                 {formatShortNaira(week.value)}
               </span>
 
               {/* Bar */}
-              <div style={{
-                width: '100%',
-                height: week.height,
-                borderRadius: '6px 6px 0 0',
-                background: '#5258ED',
-                opacity: week.active ? 1 : 0.7,
-              }} />
+              <div
+                className="load-bar-up"
+                style={{
+                  width: '100%',
+                  height: week.height,
+                  borderRadius: '12px 12px 0 0',
+                  background: 'var(--indigo)',
+                  opacity: week.active ? 1 : 0.7,
+                  animationDelay: `${i * 0.08}s`,
+                }}
+              />
 
               {/* Week label */}
               <span style={{
                 fontSize: 11,
                 fontWeight: week.active ? 600 : 400,
-                color: week.active ? '#5258ED' : '#A09890',
+                color: week.active ? 'var(--indigo)' : '#8A8493',
                 marginTop: 6,
               }}>
                 {week.label}
@@ -89,16 +123,16 @@ export default function Revenue() {
       {/* ── Recent payments ── */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span style={{ fontSize: 14, fontWeight: 600, color: '#1A1814' }}>Recent payments</span>
-          <span style={{ fontSize: 13, fontWeight: 500, color: '#5258ED', cursor: 'pointer' }}>View all</span>
+          <span style={{ fontSize: 14, fontWeight: 600, color: '#1C1820' }}>Recent payments</span>
+          <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--indigo)', cursor: 'pointer' }}>View all</span>
         </div>
 
         {recentPayments.map((payment, i) => (
           <div
             key={i}
             style={{
-              borderRadius: 12, padding: '14px 16px',
-              background: '#fff', border: '1px solid #E2DED7',
+              padding: '12px 0',
+              background: 'transparent',
               display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 12,
             }}
           >
@@ -114,8 +148,8 @@ export default function Revenue() {
 
             {/* Text column */}
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 1 }}>
-              <span style={{ fontSize: 13, fontWeight: 600, color: '#1A1814' }}>{payment.tenant} · {payment.apt}</span>
-              <span style={{ fontSize: 12, fontWeight: 400, color: '#A09890' }}>{payment.time}</span>
+              <span style={{ fontSize: 13, fontWeight: 600, color: '#1C1820' }}>{payment.tenant} · {payment.apt}</span>
+              <span style={{ fontSize: 12, fontWeight: 400, color: '#8A8493' }}>{payment.time}</span>
             </div>
 
             {/* Amount */}
