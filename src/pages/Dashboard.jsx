@@ -11,29 +11,37 @@ export default function Dashboard() {
 
       {/* ── Top bar ── */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 0 0' }}>
-        <div
-          aria-label="Pawa"
-          style={{ display: 'flex', alignItems: 'center', gap: 8 }}
-        >
-          <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
-            <circle cx="18" cy="18" r="18" fill="var(--indigo)" />
-            <path
-              d="M20.8 7.2 11.5 18.6h6.4l-3.2 10.2 9.4-11.6h-6.5L20.8 7.2z"
-              fill="#FFFFFF"
-            />
-          </svg>
-          <span
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+          <img
+            src="/panda.svg"
+            alt=""
             style={{
-              fontSize: 28,
-              fontWeight: 900,
-              letterSpacing: '-0.04em',
-              lineHeight: 1,
-              fontFamily: 'Nunito, sans-serif',
+              width: 48,
+              height: 48,
+              borderRadius: '50%',
+              objectFit: 'cover',
+              flexShrink: 0,
             }}
-          >
-            <span style={{ color: 'var(--indigo)' }}>Paw</span>
-            <span style={{ color: '#1F1815' }}>a</span>
-          </span>
+          />
+          <div style={{ minWidth: 0 }}>
+            <div style={{
+              fontSize: 15,
+              fontWeight: 600,
+              color: 'var(--text-primary)',
+              lineHeight: 1.3,
+            }}>
+              {landlord.estate}
+            </div>
+            <div style={{
+              fontSize: 12,
+              fontWeight: 400,
+              color: 'var(--text-secondary)',
+              lineHeight: 1.3,
+              marginTop: 2,
+            }}>
+              Apt 1A · {landlord.unitCount} units
+            </div>
+          </div>
         </div>
         <button
           className="tap-zoom"
